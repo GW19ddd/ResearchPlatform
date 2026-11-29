@@ -122,7 +122,7 @@ export default function NodeInspector({
               )}
               {skill?.source === 'github' && (
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                  <Pill tone="green">GitHub 原版 · {skill.category}</Pill>
+                  <Pill tone="green">外部技能 · {skill.category}</Pill>
                   <Btn size="sm" onClick={() => onOpenSource(skill.id, skill.name)}>
                     看 SKILL.md 原文
                   </Btn>

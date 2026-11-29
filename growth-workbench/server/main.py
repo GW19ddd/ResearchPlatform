@@ -111,7 +111,7 @@ async def idempotency(request: Request, call_next):
 
 # ---- 前端静态托管：把 web/dist 挂在根路径，单进程跑全部 ----
 # 注意：catch-all 必须在 include_router 之后注册（见文件末尾）
-_DIST = Path(__file__).resolve().parent.parent / "web" / "dist"
+_DIST = Path(__file__).resolve().parent.parent / "web" / "app_static"
 
 
 @app.get("/")

@@ -40,7 +40,7 @@ export default function SkillPalette({
           {(
             [
               { v: 'all', l: '全部' },
-              { v: 'github', l: `GitHub ${ghInfo.count}` },
+              { v: 'github', l: `外部技能 ${ghInfo.count}` },
               { v: 'builtin', l: '内置' },
             ] as const
           ).map((t) => (
@@ -131,12 +131,12 @@ export default function SkillPalette({
         </p>
         <div className="mt-2">
           <div className="mb-1 text-[11.5px] text-[color:var(--wb-muted)]">
-            导入 GitHub 技能仓库（原样克隆，不改写）
+            导入外部技能仓库
           </div>
           <Input
             value={cloneUrl}
             onChange={setCloneUrl}
-            placeholder="https://github.com/user/repo"
+            placeholder="输入仓库地址"
             className="!text-[11.5px]"
           />
           <Btn
