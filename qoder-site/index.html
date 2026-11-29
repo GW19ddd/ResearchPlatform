@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>科研一站式工作台 · ResearchPlatform</title>
+<meta name="description" content="面向博士生的科研全流程工具：找创新点 → 查文献 → 做实验 → 写论文 → 汇报复盘 → 积分激励。Qoder Sites 静态演示版。" />
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#ffffff; --ink:#1a2233; --muted:#6b7280;
+    --line:#e5e7eb; --brand:#2563eb; --brand-soft:#eff5ff; --accent:#7c3aed;
+    --ok:#059669; --warn:#d97706; --danger:#dc2626; --shadow:0 1px 3px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.04);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* header */
+  header{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .bar{display:flex;align-items:center;gap:16px;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:.2px}
+  .logo .mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--accent));display:grid;place-items:center;color:#fff;font-size:17px}
+  .tag{margin-left:auto;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:#fff}
+  .tag b{color:var(--brand)}
+
+  /* hero */
+  .hero{padding:56px 0 30px}
+  .hero h1{font-size:38px;line-height:1.25;margin:0 0 14px;letter-spacing:-.5px}
+  .hero h1 span{color:var(--brand)}
+  .hero p{font-size:16px;color:var(--muted);max-width:760px;margin:0 0 22px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:11px 18px;font-size:14px;font-weight:600;border:1px solid transparent;cursor:pointer;transition:.15s}
+  .btn-primary{background:var(--brand);color:#fff}
+  .btn-primary:hover{background:#1d4ed8}
+  .btn-ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--brand);color:var(--brand)}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:10px 0 30px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
+  .stat .n{font-size:28px;font-weight:800;letter-spacing:-.5px}
+  .stat .l{font-size:13px;color:var(--muted);margin-top:2px}
+
+  /* nav tabs */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px;border-bottom:1px solid var(--line);padding-bottom:10px}
+  .tab{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;font-size:13px;cursor:pointer;color:var(--muted);font-weight:600}
+  .tab.active{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  /* panel */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:24px;margin-bottom:24px;display:none}
+  .panel.active{display:block}
+  .panel h2{margin:0 0 4px;font-size:20px}
+  .panel .sub{color:var(--muted);font-size:13px;margin-bottom:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}
+  .card h3{margin:0 0 6px;font-size:15px}
+  .card p{margin:0;color:var(--muted);font-size:13px}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--brand-soft);color:var(--brand);margin-bottom:8px}
+  .pill.purple{background:#f5f0ff;color:var(--accent)}
+  .pill.green{background:#ecfdf5;color:var(--ok)}
+  .pill.amber{background:#fffbeb;color:var(--warn)}
+  .pill.red{background:#fef2f2;color:var(--danger)}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;background:#fafbfc}
+  tr:last-child td{border-bottom:none}
+  .bar-track{height:8px;background:#eef2f7;border-radius:99px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--brand);border-radius:99px}
+  .bar-fill.v{background:var(--accent)}
+  .bar-fill.g{background:var(--ok)}
+
+  .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+  .node{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fff;font-size:13px;font-weight:600}
+  .node.s{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+  .arrow{color:var(--muted)}
+
+  .note{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:12px 14px;font-size:13px;margin-top:16px}
+  .kbd{background:#f1f5f9;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:12px;font-family:ui-monospace,monospace}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:28px 20px 40px;border-top:1px solid var(--line);margin-top:30px}
+  footer .made{color:var(--ink);font-weight:600}
+  @media(max-width:760px){
+    .hero h1{font-size:28px}.stats{grid-template-columns:repeat(2,1fr)}
+    .bar{height:auto;min-height:64px;flex-wrap:wrap;padding:12px 0}.tag{margin-left:0}
+    .panel{padding:16px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="logo"><span class="mark">研</span> 科研一站式工作台</div>
+    <div class="tag">Qoder Sites <b>演示版</b> · qoder 分支</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>让科研主线<span>跑起来</span>，而不是散在十个文件夹里</h1>
+    <p>面向博士生的科研全流程工具：找创新点 → 查文献 → 做实验 → 写论文 → 汇报复盘 → 积分激励。本页为 Qoder Sites 静态演示版，数据为示例；完整功能请运行 FastAPI + React 原项目。</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#modules" onclick="show('dashboard');return false">开始体验 →</a>
+      <a class="btn btn-ghost" href="https://github.com/GW19ddd/ResearchPlatform" target="_blank" rel="noopener">查看 GitHub 仓库 ↗</a>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><div class="n">10</div><div class="l">功能模块</div></div>
+    <div class="stat"><div class="n">15</div><div class="l">内置学术 Skill</div></div>
+    <div class="stat"><div class="n">7</div><div class="l">论文流水线阶段</div></div>
+    <div class="stat"><div class="n">4</div><div class="l">LLM Provider</div></div>
+  </section>
+
+  <section id="modules">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-k="dashboard">今日</button>
+      <button class="tab" data-k="ideas">创新点</button>
+      <button class="tab" data-k="literature">文献</button>
+      <button class="tab" data-k="experiments">实验</button>
+      <button class="tab" data-k="paper">论文</button>
+      <button class="tab" data-k="plan">计划复盘</button>
+      <button class="tab" data-k="advisor">导师</button>
+      <button class="tab" data-k="points">积分</button>
+      <button class="tab" data-k="settings">设置</button>
+      <button class="tab" data-k="canvas">科研画布</button>
+    </div>
+
+    <!-- 今日 -->
+    <div class="panel active" id="p-dashboard">
+      <h2>今日总览</h2><div class="sub">一眼看到：积分、论文进度、逾期承诺、卡住没有</div>
+      <div class="grid">
+        <div class="card"><span class="pill green">状态</span><h3>本周节奏正常</h3><p>连续打卡 9 天 · 论文阶段推进中 · 无逾期承诺</p></div>
+        <div class="card"><span class="pill">积分</span><h3>1,248 分</h3><p>本周净分 +180，高于保护下限 −100</p></div>
+        <div class="card"><span class="pill amber">阻塞提醒</span><h3>论文「实验设计」已卡 3 天</h3><p>首页红色横幅持续显示，直到阶段恢复</p></div>
+        <div class="card"><span class="pill purple">本周交付</span><h3>3 / 3 条</h3><p>只认可验证物：完成 F2 组数据整理等</p></div>
+      </div>
+      <div class="note">设计取舍：卡住必须被看见。博士论文最常见的死法是卡住了但没人知道，包括自己。</div>
+    </div>
+
+    <!-- 创新点 -->
+    <div class="panel" id="p-ideas">
+      <h2>创新点</h2><div class="sub">捕获想法 · 四维打分 · AI 头脑风暴 · 让 AI 扮演审稿人狠狠质疑</div>
+      <div class="grid">
+        <div class="card"><span class="pill">创意 #12</span><h3>基于对比矩阵的自动 Related Work 生成</h3><p>评分：新颖性 4 · 可行性 5 · 影响力 4 · 紧迫性 3</p></div>
+        <div class="card"><span class="pill purple">AI 审稿人</span><h3>「这个 motivation 站不住」</h3><p>模拟审稿人从三个角度质疑，并给出补强实验建议</p></div>
+        <div class="card"><span class="pill green">已采纳</span><h3>实验失败根因分类法</h3><p>已转入实验模块，形成 4 类失败标签</p></div>
+      </div>
+    </div>
+
+    <!-- 文献 -->
+    <div class="panel" id="p-literature">
+      <h2>文献</h2><div class="sub">检索式生成 · 结构化阅读笔记 · 相关工作对比矩阵</div>
+      <table>
+        <thead><tr><th>论文</th><th>开源</th><th>评测集</th><th>需人工</th><th>边界语法</th></tr></thead>
+        <tbody>
+          <tr><td>ModelA (2024)</td><td>✅</td><td>Bench-X</td><td>否</td><td>❌</td></tr>
+          <tr><td>ModelB (2025)</td><td>❌</td><td>Bench-Y</td><td>是</td><td>✅</td></tr>
+          <tr><td><b>Our Work</b></td><td>✅</td><td>Bench-X/Y</td><td>否</td><td>✅</td></tr>
+        </tbody>
+      </table>
+      <div class="note">矩阵填满，Related Work 就写完了。横轴是你自定义的对比维度，纵轴是论文。</div>
+    </div>
+
+    <!-- 实验 -->
+    <div class="panel" id="p-experiments">
+      <h2>实验</h2><div class="sub">假设与设计 · 逐 case 结果 · 成功率统计 · AI 分析失败根因</div>
+      <div class="card" style="margin-bottom:14px"><h3>实验 E3：边界语法鲁棒性</h3><p>假设：引入结构约束后，边界语法成功率提升 ≥ 8%</p></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+        <div><div style="font-size:13px;color:var(--muted);margin-bottom:6px">基线成功率 71%</div><div class="bar-track"><div class="bar-fill" style="width:71%"></div></div></div>
+        <div><div style="font-size:13px;color:var(--muted);margin-bottom:6px">我们的方案 84%</div><div class="bar-track"><div class="bar-fill g" style="width:84%"></div></div></div>
+      </div>
+      <div class="note">结论：+13pp，假设成立。3 个失败 case 已归类为「嵌套括号」「跨行引用」「混合编码」。</div>
+    </div>
+
+    <!-- 论文 -->
+    <div class="panel" id="p-paper">
+      <h2>论文</h2><div class="sub">七阶段流水线 + 阻塞计时 + AI 解锁方案 + 章节字数进度</div>
+      <div class="grid">
+        <div class="card"><span class="pill green">已完成</span><h3>选题 → 引言 → 方法</h3><p>方法章节 3,240 字</p></div>
+        <div class="card"><span class="pill amber">进行中</span><h3>实验设计</h3><p>已阻塞 3 天，AI 给出 2 个解锁方案</p></div>
+        <div class="card"><span class="pill">待开始</span><h3>结果 → 讨论 → 结论</h3><p>数据齐备后自动解锁</p></div>
+      </div>
+    </div>
+
+    <!-- 计划复盘 -->
+    <div class="panel" id="p-plan">
+      <h2>计划复盘</h2><div class="sub">周成果只写 3 条 · 周复盘五问 · 一键生成双周组会汇报</div>
+      <div class="grid">
+        <div class="card"><span class="pill green">本周成果</span><h3>① 完成 F2 组数据整理</h3><p>② 跑通 E3 实验 · ③ 提交 workshop 摘要</p></div>
+        <div class="card"><span class="pill purple">复盘五问</span><h3>最大的时间黑洞是什么？</h3><p>环境配置 6h → 下周容器化一次性解决</p></div>
+        <div class="card"><span class="pill">组会汇报</span><h3>一键生成双周汇报</h3><p>自动汇总成果、阻塞、下周计划为 Markdown</p></div>
+      </div>
+    </div>
+
+    <!-- 导师 -->
+    <div class="panel" id="p-advisor">
+      <h2>导师</h2><div class="sub">承诺档案与逾期提醒 · AI 生成三版话术</div>
+      <div class="card" style="margin-bottom:14px"><span class="pill red">逾期提醒</span><h3>「下周给你完整实验表格」— 已逾期 5 天</h3><p>组会当场听懂、回去就忘。记承诺是零 AI 依赖但最高频的痛点。</p></div>
+      <div class="grid">
+        <div class="card"><span class="pill">简洁版</span><h3>老师，实验表格我周四前发您。</h3></div>
+        <div class="card"><span class="pill">详细版</span><h3>说明数据清洗进度与剩余 case 数。</h3></div>
+        <div class="card"><span class="pill">低姿态版</span><h3>承认延误并给明确时间点。</h3></div>
+      </div>
+    </div>
+
+    <!-- 积分 -->
+    <div class="panel" id="p-points">
+      <h2>积分</h2><div class="sub">双向加减分 · 押注 · 奖励兑换 · 规则可调</div>
+      <div class="grid">
+        <div class="card"><span class="pill green">正分</span><h3>完成周成果 +50</h3><p>解决阻塞 +30 · 帮同门 debug +20</p></div>
+        <div class="card"><span class="pill red">负分</span><h3>承诺逾期 −40</h3><p>周净分低于 −100 后不再扣，防止弃用</p></div>
+        <div class="card"><span class="pill purple">押注</span><h3>「本周跑完 3 组实验」</h3><p>押 80 分，达成翻倍，未达成归零</p></div>
+      </div>
+    </div>
+
+    <!-- 设置 -->
+    <div class="panel" id="p-settings">
+      <h2>设置 · LLM 配置</h2><div class="sub">多 Provider，按任务分派，不用改代码</div>
+      <table>
+        <thead><tr><th>Provider</th><th>类型</th><th>用途</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td>DeepSeek</td><td>OpenAI 兼容</td><td>仅推理任务</td><td>✅ 已连接</td></tr>
+          <tr><td>Ollama 本机</td><td>Ollama 原生</td><td>仅轻量任务</td><td>✅ 已连接</td></tr>
+          <tr><td>本地 Qwen</td><td>OpenAI 兼容</td><td>轻量 + 数据不出内网</td><td>✅ 已连接</td></tr>
+          <tr><td>OpenAI / Codex</td><td>Responses API</td><td>通用</td><td>⚠ 需代理</td></tr>
+        </tbody>
+      </table>
+      <div class="note">最实用的设计：按任务分派。轻量任务走本地不花钱，重推理才走远端。</div>
+    </div>
+
+    <!-- 画布 -->
+    <div class="panel" id="p-canvas">
+      <h2>科研画布</h2><div class="sub">科研版 Dify：节点 = skill，边 = 数据流，画布 = 可保存的流水线</div>
+      <div class="flow">
+        <span class="node s">选题分析</span><span class="arrow">→</span>
+        <span class="node">文献综述</span><span class="arrow">→</span>
+        <span class="node">论证生成</span><span class="arrow">→</span>
+        <span class="node s">存回「创新点」</span>
+      </div>
+      <div class="grid" style="margin-top:16px">
+        <div class="card"><span class="pill purple">15 个 Skill</span><h3>8 类学术能力</h3><p>头脑风暴 / 检索式 / 阅读笔记 / 评审 / 分析…</p></div>
+        <div class="card"><span class="pill green">留痕</span><h3>每次运行全记录</h3><p>输入 / 输出 / 模型 / 耗时，祖先节点缓存复用</p></div>
+        <div class="card"><span class="pill">模板</span><h3>三张预置流水线</h3><p>选题→综述→论证 / 草稿→润色→评审 / 论文→组会</p></div>
+      </div>
+    </div>
+
+    <div class="note" style="margin-top:6px">本演示站由 <span class="kbd">qoder</span> 分支构建，通过 <b>Qoder Sites</b> 发布。示例数据仅用于展示；完整能力请见 <a href="https://github.com/GW19ddd/ResearchPlatform" target="_blank" rel="noopener" style="color:var(--brand);font-weight:600">GitHub 仓库 ↗</a>。</div>
+  </section>
+</main>
+
+<footer>
+  <div class="made">Made with Qoder · ResearchPlatform / qoder branch</div>
+  <div>科研一站式工作台 · 静态演示版 · 数据为示例</div>
+</footer>
+
+<script>
+  function show(k){
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.k===k));
+    const el=document.getElementById('p-'+k); if(el) el.classList.add('active');
+    if(window.innerWidth<760) document.getElementById('modules').scrollIntoView({behavior:'smooth'});
+  }
+  document.getElementById('tabs').addEventListener('click',e=>{
+    const t=e.target.closest('.tab'); if(t) show(t.dataset.k);
+  });
+</script>
+</body>
+</html>
