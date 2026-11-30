@@ -1,7 +1,7 @@
 /**
  * 文献模块的统一色板 —— 关联图（GraphView.tsx 里那套 Litmaps 配色）就是基准。
  *
- * 用法约定（与 .workbuddy/memory 锁定，勿改）：
+ * 用法约定（与 .researchflow/memory 锁定，勿改）：
  *  - style 里直接取精确色：style={{ color: LM_TITLE }} / style={{ background: LM_BORDER }}。
  *  - className 里**不带括号**地写：`className={`text-${LM_TITLE}`}`。
  *    这是项目刻意写法：Tailwind 不会把 `text-#16213a` 编译成样式（属无效类、静默无效果），

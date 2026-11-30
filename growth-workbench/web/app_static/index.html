@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>研流：科研一站式工作台</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="alternate icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#5145e0" />
+    <link rel="stylesheet" crossorigin href="/assets/index-DAKlLWIl.css">
+    <script src="/demo/demo-data.js"></script>
+    <script src="/demo/demo-api.js"></script>
+    <script>
+      // 演示层：先注册媒体拦截的 Service Worker，再挂载应用主模块
+      (function () {
+        var entry = '/assets/index-B_0cu-iU.js';
+        var booted = false;
+        function boot() {
+          if (booted) return;
+          booted = true;
+          var s = document.createElement('script');
+          s.type = 'module';
+          s.crossOrigin = 'anonymous';
+          s.src = entry;
+          document.body.appendChild(s);
+        }
+        var sw = window.__DEMO_SW_READY__;
+        if (sw && typeof sw.then === 'function') {
+          sw.then(boot);
+          setTimeout(boot, 1500);
+        } else {
+          boot();
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

@@ -11,10 +11,12 @@ import { useEffect, useState } from 'react'
 import { Btn, Details, IconBtn, Input, Modal, Select, StatusTag } from '../components/ui'
 import { Icon, type IconName } from '../components/Icon'
 import PdfViewer from '../components/PdfViewer'
+import PaperAuditPanel from '../components/PaperAuditPanel'
 import { StudioProGate } from '../components/ProGate'
 import { del, get, post, put } from '../lib/api'
 import { useApi } from '../lib/hooks'
 import { usePersist } from '../lib/state'
+import type { PaperAudit } from '../lib/paperAudit'
 import { toast } from '../components/toast'
 
 type FileRow = { name: string; size: number; ext: string }
@@ -40,7 +42,8 @@ export default function PaperStudio() {
   const [sel, setSel] = usePersist<string>('studio.paper.file', '')
   const [text, setText] = useState('')
   const [saved, setSaved] = useState('')
-  const [view, setView] = useState<'pdf' | 'log'>('pdf')
+  const [view, setView] = useState<'pdf' | 'log' | 'audit'>('pdf')
+  const [auditInfo, setAuditInfo] = useState<PaperAudit | null>(null)
   const [pdfName, setPdfName] = useState('')
   const [pdfNonce, setPdfNonce] = useState(0)
   const [logText, setLogText] = useState('')
@@ -205,13 +208,16 @@ export default function PaperStudio() {
   const target = paperApi.data?.target_words || 0
   const stages = paperApi.data?.stages || []
   const stageDone = stages.filter((s: any) => s.status === 'done').length
+  const auditFlags = auditInfo
+    ? auditInfo.citations.issues.filter((i) => i.level === 'risk' || i.level === 'warn').length
+    : 0
 
   return (
     <StudioProGate className="h-full min-h-0" label="论文工作室">
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
       {/* 操作条：只放说明小字与操作，不渲染页首大标题 */}
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-[color:var(--wb-border)] bg-[color:var(--wb-surface)] px-4 py-2.5">
-        <div className="min-w-0 flex-1">
+        <div className="hidden min-w-0 flex-1 md:block">
           <p className="min-w-0 text-[11.5px] leading-relaxed text-[color:var(--wb-muted)]">
             .tex 编辑 → LaTeX 编译 → PDF 预览 · 编译命令由后端白名单拼装，不接受自定义命令
           </p>
@@ -226,6 +232,24 @@ export default function PaperStudio() {
             {result.ok ? '编译成功' : '编译失败'}
             {result.wall_ms ? ` · ${(result.wall_ms / 1000).toFixed(1)}s` : ''}
           </StatusTag>
+        )}
+        {auditInfo && (
+          <button
+            type="button"
+            onClick={() => setView('audit')}
+            title="打开论文审查"
+            className={`flex items-center gap-1.5 rounded-[8px] border px-2 py-[4px] text-[11px] transition ${
+              auditInfo.score.grade === 'A'
+                ? 'border-[color:var(--wb-ok)]/40 bg-[color:var(--wb-ok-soft)] text-[color:var(--wb-ok)]'
+                : auditInfo.score.grade === 'D'
+                  ? 'border-[color:var(--wb-danger)]/40 bg-[color:var(--wb-danger-soft)] text-[color:var(--wb-danger)]'
+                  : 'border-[color:var(--wb-border-strong)] bg-[color:var(--wb-surface)] text-[color:var(--wb-text-soft)] hover:bg-[color:var(--wb-bg-subtle)]'
+            }`}
+          >
+            <Icon name="shield" size={12} />
+            审查分 <b className="tabular-nums">{auditInfo.score.overall}</b>
+            <span className="opacity-70">{auditInfo.score.grade}</span>
+          </button>
         )}
         <Select value={engine} onChange={setEngine} options={engineOptions} />
         <Btn variant="primary" loading={busy} onClick={compile}>
@@ -346,27 +370,43 @@ export default function PaperStudio() {
           )}
         </section>
 
-        {/* 右：PDF 预览 / 编译日志 */}
-        <section className="flex w-[44%] min-w-[320px] shrink-0 flex-col bg-[color:var(--wb-surface)]">
+        {/* 右：PDF 预览 / 编译日志 / 论文审查 */}
+        <section
+          className={`flex ${
+            view === 'audit' ? 'w-[48%] min-w-[380px]' : 'w-[44%] min-w-[320px]'
+          } shrink-0 flex-col bg-[color:var(--wb-surface)]`}
+        >
           <div className="flex shrink-0 items-center gap-2 border-b border-[color:var(--wb-border)] px-3 py-2">
             <div className="inline-flex gap-0.5 rounded-[9px] border border-[color:var(--wb-border)] bg-[color:var(--wb-bg-subtle)] p-[2px]">
-              {(['pdf', 'log'] as const).map((v) => (
+              {(
+                [
+                  { v: 'pdf', label: 'PDF 预览' },
+                  { v: 'log', label: '编译日志' },
+                  { v: 'audit', label: '论文审查' },
+                ] as const
+              ).map((t) => (
                 <button
-                  key={v}
+                  key={t.v}
                   type="button"
-                  onClick={() => setView(v)}
-                  className={`rounded-[7px] px-2.5 py-[3px] text-[11.5px] transition ${
-                    view === v
+                  onClick={() => setView(t.v)}
+                  className={`flex items-center gap-1 rounded-[7px] px-2.5 py-[3px] text-[11.5px] transition ${
+                    view === t.v
                       ? 'bg-[color:var(--wb-surface)] font-medium text-[color:var(--wb-text)] shadow-[var(--wb-shadow-xs)]'
                       : 'text-[color:var(--wb-muted)]'
                   }`}
                 >
-                  {v === 'pdf' ? 'PDF 预览' : '编译日志'}
+                  {t.v === 'audit' && <Icon name="shield" size={12} />}
+                  {t.label}
+                  {t.v === 'audit' && auditFlags > 0 && (
+                    <span className="rounded-full bg-[color:var(--wb-danger-soft)] px-[5px] text-[9.5px] font-semibold leading-[15px] text-[color:var(--wb-danger)]">
+                      {auditFlags}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
             <span className="flex-1" />
-            {pdfName && (
+            {pdfName && view !== 'audit' && (
               <a
                 href={artifactUrl(pdfName, pdfNonce)}
                 target="_blank"
@@ -387,7 +427,7 @@ export default function PaperStudio() {
                   还没有 PDF。选中 .tex 后点「编译」，成功会自动在这里预览。
                 </div>
               )
-            ) : (
+            ) : view === 'log' ? (
               <div className="h-full overflow-auto p-3">
                 {logText ? (
                   <pre className="whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed text-[color:var(--wb-text-soft)]">
@@ -399,7 +439,18 @@ export default function PaperStudio() {
                   </p>
                 )}
               </div>
-            )}
+            ) : null}
+            {/* 保持挂载：切换 PDF/日志时审查会话与比对库状态不丢 */}
+            <div className={view === 'audit' ? 'h-full min-h-0' : 'hidden'}>
+              <PaperAuditPanel
+                editorName={sel && isText(sel) ? sel : ''}
+                editorText={text}
+                editorDirty={dirty}
+                workspaceFiles={files}
+                onResult={setAuditInfo}
+                onSaved={refreshFiles}
+              />
+            </div>
           </div>
         </section>
       </div>
@@ -451,3 +502,4 @@ export default function PaperStudio() {
     </StudioProGate>
   )
 }
+

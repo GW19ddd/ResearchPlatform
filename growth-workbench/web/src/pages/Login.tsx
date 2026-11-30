@@ -8,7 +8,7 @@ import { cloud, cloudErrText, wechatRedirectTo } from '../lib/cloudAuth'
 /* ============================================================
    登录 / 注册
 
-   账户体系在云端（WorkBuddy 云服务 Auth）：手机验证码 / 邮箱密码 / 微信扫码，
+   账户体系在云端（云端账户服务 Auth）：手机验证码 / 邮箱密码 / 微信扫码，
    三种方式共用一个云端身份。本机后端只负责把云端会话换成工作台会话，
    密码、验证码、openid 都不落本机。
 
@@ -630,7 +630,7 @@ export default function Login() {
           </div>
 
           <div className="mt-4 text-center text-[11px] leading-relaxed text-[color:var(--wb-muted)]">
-            登录由 WorkBuddy 云服务提供 · 密码与验证码不保存在本机
+            登录由云端账户服务提供 · 密码与验证码不保存在本机
           </div>
         </div>
       </div>

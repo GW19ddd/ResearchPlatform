@@ -2,7 +2,7 @@
  * 课题 Quest 工作台（/chat）：结构借 DeepScientist（启动面 → 课题契约 → quest 工作区），
  * 配色与其他模块完全一致，统一走 --wb-* 设计令牌。
  *
- * 对话渲染是「连续正文流」而不是卡片墙：AI 回复 = 研流小助手 头部 + 无边框正文
+ * 对话渲染是「连续正文流」而不是卡片墙：AI 回复 = 研流智能体 头部 + 无边框正文
  * + 一条细操作条；用户消息是轻气泡。输入框内可直接挂技能 chip（@ 唤起浮层）。
  *
  * 三层结构：
@@ -32,6 +32,7 @@ import {
   ModelPicker,
 } from '../features/chat/ComposerTools'
 import { chatEnvelope } from '../features/chat/prefs'
+import TraceList, { type TraceStep } from '../features/chat/TraceList'
 import { toast } from '../components/toast'
 
 /** 课题契约（对齐 DeepScientist Start Research 字段）—— 实现见 lib/chatKickoff.ts（已单测） */
@@ -110,6 +111,7 @@ type Msg = {
   model?: string
   tokens_out?: number
   created_at?: string
+  trace?: TraceStep[]
 }
 
 /** 小号 uppercase 字段标签（DeepScientist 的表单排版，颜色走令牌） */
@@ -194,9 +196,9 @@ export default function Chat() {
   const [detail, setDetail] = useState<any>(null)
   const [ctxOptions, setCtxOptions] = useState<{ value: string; label: string }[]>([])
   const [input, setInput] = usePersist('chat.input', '')
-  /** 技能市场装进来、允许在对话页挂载的 GitHub 技能 */
+  /** 技能市场装进来、允许在对话页挂载的 开源技能 */
   const [ghSkills, setGhSkills] = useState<{ id: string; name: string; desc: string; category: string; repo: string }[]>([])
-  /** 本机 ~/.workbuddy/skills 下的 SKILL.md（后端扫描，浏览器读不到本机文件） */
+  /** 本机 ~/.researchflow/skills 下的 SKILL.md（后端扫描，浏览器读不到本机文件） */
   const [localSkills, setLocalSkills] = useState<{ id: string; name: string; desc: string; dir: string; path: string }[]>([])
   /** 输入框内已挂载的技能 chip：本轮生效，发送后清空 */
   const [mounted, setMounted] = useState<SkillOption[]>([])
@@ -263,7 +265,7 @@ export default function Chat() {
     }
   }, [])
 
-  /** 三组合一：本机 SKILL.md / GitHub 技能 / 内置科研技能 */
+  /** 三组合一：本机 SKILL.md / 开源技能 / 内置科研技能 */
   const pickerGroups: SkillGroup[] = useMemo(
     () => [
       {
@@ -276,10 +278,10 @@ export default function Chat() {
       },
       {
         key: 'github',
-        label: `GitHub 技能 (${ghSkills.length})`,
+        label: `开源技能 (${ghSkills.length})`,
         icon: 'gitBranch',
         items: ghSkills.map((s) => ({
-          key: s.id, id: s.id, name: s.name, desc: s.desc, group: 'GitHub 技能',
+          key: s.id, id: s.id, name: s.name, desc: s.desc, group: '开源技能',
         })),
       },
       {
@@ -928,18 +930,19 @@ export default function Chat() {
                     </div>
                   ) : (
                     <div key={m.id} className="wb-chat-prose group">
-                      {/* 头部：研流小助手 + 状态，正文无边框无背景，像文档一样连续铺开 */}
+                      {/* 头部：研流智能体 + 状态，正文无边框无背景，像文档一样连续铺开 */}
                       <div className="mb-2 flex items-center gap-2">
                         <span className="flex h-6 w-6 items-center justify-center rounded-[7px] bg-[color:var(--wb-accent-soft)] text-[color:var(--wb-accent)]">
                           <Icon name="sparkle" size={13} />
                         </span>
-                        <span className="text-[12.5px] font-semibold text-[color:var(--wb-text)]">研流小助手</span>
+                        <span className="text-[12.5px] font-semibold text-[color:var(--wb-text)]">研流智能体</span>
                         <span className="text-[11px] text-[color:var(--wb-muted)]">
                           {m.content ? '已完成' : '生成中…'}
                           {m.created_at ? ` · ${String(m.created_at).slice(11, 16)}` : ''}
                         </span>
                       </div>
                       <div className="pl-8">
+                        {m.trace && m.trace.length > 0 && <TraceList steps={m.trace} />}
                         {m.content ? (
                           <MdBlock text={m.content} />
                         ) : (
@@ -1022,7 +1025,7 @@ export default function Chat() {
                       className="inline-flex max-w-full items-center gap-1 rounded-[8px] border border-[color:var(--wb-accent)] bg-[color:var(--wb-accent-soft)] px-2 py-1 text-[11.5px] font-medium text-[color:var(--wb-accent)]"
                     >
                       <Icon
-                        name={o.group === 'GitHub 技能' ? 'gitBranch' : o.group === '科研技能' ? 'sparkle' : 'bookOpen'}
+                        name={o.group === '开源技能' ? 'gitBranch' : o.group === '科研技能' ? 'sparkle' : 'bookOpen'}
                         size={11}
                       />
                       <span className="max-w-[180px] truncate">{o.name}</span>
@@ -1068,7 +1071,7 @@ export default function Chat() {
                 </button>
                 <button
                   onClick={() => setMarketOpen(true)}
-                  title="从 GitHub 技能市场安装"
+                  title="从 开源技能市场安装"
                   className="flex h-7 w-7 items-center justify-center rounded-[8px] text-[color:var(--wb-muted)] transition hover:bg-[color:var(--wb-bg-subtle)] hover:text-[color:var(--wb-text)]"
                 >
                   <Icon name="gitBranch" size={14} />

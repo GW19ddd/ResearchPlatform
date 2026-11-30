@@ -258,7 +258,7 @@ export default function ResearchChat() {
     loadDocs()
   }, [loadDocs])
 
-  // 加号「添加技能」的技能源：本机 SKILL.md + 对话白名单里的 GitHub 技能（与 /chat 同源）
+  // 加号「添加技能」的技能源：本机 SKILL.md + 对话白名单里的 开源技能（与 /chat 同源）
   useEffect(() => {
     ;(async () => {
       try {
@@ -299,10 +299,10 @@ export default function ResearchChat() {
       },
       {
         key: 'github',
-        label: `GitHub 技能 (${ghSkills.length})`,
+        label: `开源技能 (${ghSkills.length})`,
         icon: 'gitBranch',
         items: ghSkills.map((s) => ({
-          key: s.id, id: s.id, name: s.name, desc: s.desc, group: 'GitHub 技能',
+          key: s.id, id: s.id, name: s.name, desc: s.desc, group: '开源技能',
         })),
       },
       {
@@ -550,7 +550,7 @@ export default function ResearchChat() {
   }
 
   const plusItems: PlusItem[] = [
-    { icon: 'sparkle', label: '添加技能', desc: '本机 SKILL.md / GitHub 技能 / 内置科研技能，挂上后只对这一轮生效', onClick: () => { setPickerQ(''); setPickerOpen(true) } },
+    { icon: 'sparkle', label: '添加技能', desc: '本机 SKILL.md / 开源技能 / 内置科研技能，挂上后只对这一轮生效', onClick: () => { setPickerQ(''); setPickerOpen(true) } },
     { icon: 'inbox', label: 'Add papers', desc: '上传已发表的论文或预印本（PDF，一次最多 5 篇）', onClick: () => pdfRef.current?.click() },
     { icon: 'library', label: 'Import bibliography', desc: '粘贴或上传 BibTeX / RIS / CSL JSON 参考文献列表', onClick: () => setBibOpen(true) },
   ]
@@ -893,7 +893,7 @@ export default function ResearchChat() {
                   className="inline-flex max-w-full items-center gap-1 rounded-[8px] border border-[color:var(--wb-border)] bg-[color:var(--wb-surface-alt)] px-2 py-1 text-[11.5px] text-[color:var(--wb-text-soft)]"
                 >
                   <Icon
-                    name={o.group === 'GitHub 技能' ? 'gitBranch' : o.group === '科研技能' ? 'sparkle' : 'bookOpen'}
+                    name={o.group === '开源技能' ? 'gitBranch' : o.group === '科研技能' ? 'sparkle' : 'bookOpen'}
                     size={11}
                   />
                   <span className="max-w-[180px] truncate">{o.name}</span>

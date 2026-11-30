@@ -212,7 +212,7 @@ export default function SkillMarket({
         {err && (
           <div className={`mt-3 rounded-[10px] border px-3 py-2 text-[12px] leading-relaxed ${TONE_RATE}`}>
             <div className="font-medium">
-              {err.kind === 'rate' ? 'GitHub 额度用尽' : err.kind === 'auth' ? 'Token 无效' : '搜索失败'}
+              {err.kind === 'rate' ? '技能社区额度用尽' : err.kind === 'auth' ? 'Token 无效' : '搜索失败'}
             </div>
             <div className="mt-0.5">{err.message}</div>
             {err.kind !== 'http' && (
@@ -247,7 +247,7 @@ export default function SkillMarket({
         <div className="mt-2 min-h-0 flex-1 space-y-2 overflow-y-auto pr-0.5">
           {busy && repos.length === 0 && (
             <div className="flex items-center justify-center gap-2 py-12 text-[12px] text-[color:var(--wb-muted)]">
-              <Spinner /> 正在读 GitHub 仓库树…
+              <Spinner /> 正在读技能仓库树…
             </div>
           )}
           {!busy && repos.length === 0 && !err && (
@@ -339,7 +339,7 @@ export default function SkillMarket({
 
         {dir && (
           <div className="mt-2 rounded-[10px] border border-[color:var(--wb-ok)]/25 bg-[color:var(--wb-ok-soft)] px-3 py-2 text-[11.5px] text-[color:var(--wb-ok)]">
-            已装到 skills/github/{dir}。画布左侧技能库「GitHub」页可直接拖到画布上
+            已装到 skills/market/{dir}。画布左侧技能库「开源」页可直接拖到画布上
             {use !== 'canvas' && '，对话页技能面板里也能点开用'}。
           </div>
         )}
@@ -449,7 +449,7 @@ export default function SkillMarket({
     <Modal
       open={tokenOpen}
       onClose={() => setTokenOpen(false)}
-      title="GitHub Token（可选）"
+      title="技能社区 Token（可选）"
       footer={
         <>
           <Btn variant="ghost" onClick={() => setTokenOpen(false)}>
@@ -467,11 +467,10 @@ export default function SkillMarket({
           <b>5000 次/小时</b>。
         </p>
         <p className="text-[color:var(--wb-muted)]">
-          建法：GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) →
-          Generate new token，<b>不勾任何权限</b>即可（只读公开仓库）。Token 存在本地数据库，只发给
-          api.github.com。
+          建法：在技能社区的个人设置里生成只读 Token，<b>不勾任何写权限</b>即可（只读公开仓库）。Token
+          存在本地数据库，只发给技能市场服务。
         </p>
-        <Input value={token} onChange={setToken} placeholder="ghp_… 或 github_pat_…" type="password" />
+        <Input value={token} onChange={setToken} placeholder="粘贴只读 Token" type="password" />
         {tokenSet && <p className="text-[color:var(--wb-ok)]">当前已保存：{tokenMasked}（留空保存 = 清除）</p>}
       </div>
     </Modal>
@@ -488,7 +487,7 @@ export default function SkillMarket({
   }
   return (
     <>
-      <Modal open={open} onClose={onClose} title="技能市场 · 从 GitHub 装技能" width="max-w-4xl">
+      <Modal open={open} onClose={onClose} title="技能市场 · 从开源仓库装技能" width="max-w-4xl">
         <div className="flex h-[64vh] flex-col">{body}</div>
       </Modal>
       {picker}

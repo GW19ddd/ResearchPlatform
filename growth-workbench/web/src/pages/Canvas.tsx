@@ -2111,7 +2111,7 @@ function CanvasBoard() {
                 <div className="flex items-center gap-2 text-[13px] font-medium text-[color:var(--wb-text)]">
                   <span className="truncate">{viewer.name}</span>
                   <span className="shrink-0 rounded-full bg-[color:var(--wb-ok-soft)] px-2 py-[1px] text-[11.5px] text-[color:var(--wb-ok)]">
-                    GitHub 原版 · 未改写
+                    开源原版 · 未改写
                   </span>
                 </div>
                 <div className="truncate text-[11.5px] text-[color:var(--wb-muted)]">

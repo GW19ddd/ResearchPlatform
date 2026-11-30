@@ -1,12 +1,12 @@
 /**
- * 统一工作台（/）：WorkBuddy 式启动面 —— 问候 + 模式切换（对话 / 调研 / 实验）+ 大输入框。
+ * 统一工作台（/）：工作台式启动面 —— 问候 + 模式切换（对话 / 调研 / 实验）+ 大输入框。
  *
  * 三种模式的去向（后端一律不动，只换入口）：
  *   - 对话 / 调研 → 建 rchat 会话，通过 sessionStorage「launch 信封」带第一句话
  *     跳到 /research 的对话壳里自动开跑（含能力 chip 与技能 refs）；
  *   - 实验 → 一句话创建实验实体，落 wb:exp.sel 后进入 /experiments 的 Agent 对话。
  *
- * 设计口径：居中问候 + 大输入框，输入框底部是 WorkBuddy 式工具条——
+ * 设计口径：居中问候 + 大输入框，输入框底部是 工作台式工具条——
  * 左：+（挂技能）· 模式下拉（对话/调研/实验）· 能力下拉（调研模式），
  * 右：圆形上箭头发送键。素底，不铺背景图；配色全部走 --wb-* 令牌。
  */
@@ -126,10 +126,10 @@ export default function Workbench() {
       },
       {
         key: 'github',
-        label: `GitHub 技能 (${ghSkills.length})`,
+        label: `开源技能 (${ghSkills.length})`,
         icon: 'gitBranch',
         items: ghSkills.map((s) => ({
-          key: s.id, id: s.id, name: s.name, desc: s.desc, group: 'GitHub 技能',
+          key: s.id, id: s.id, name: s.name, desc: s.desc, group: '开源技能',
         })),
       },
       {
@@ -223,7 +223,7 @@ export default function Workbench() {
 
   const curMode = MODES.find((m) => m.value === mode)!
 
-  /** 底栏下拉 chip 的统一外观（对标 WorkBuddy 输入框底部的浅色小胶囊） */
+  /** 底栏下拉 chip 的统一外观（对标桌面客户端输入框底部的浅色小胶囊） */
   const chipCls =
     'flex items-center gap-1.5 rounded-full border border-[color:var(--wb-border)] px-2.5 py-1.5 text-[12px] text-[color:var(--wb-text-soft)] transition hover:bg-[color:var(--wb-bg-subtle)] hover:text-[color:var(--wb-text)]'
 
@@ -264,7 +264,7 @@ export default function Workbench() {
                     className="inline-flex max-w-full items-center gap-1 rounded-[8px] border border-[color:var(--wb-accent)] bg-[color:var(--wb-accent-soft)] px-2 py-1 text-[11.5px] font-medium text-[color:var(--wb-accent)]"
                   >
                     <Icon
-                      name={o.group === 'GitHub 技能' ? 'gitBranch' : o.group === '科研技能' ? 'sparkle' : 'bookOpen'}
+                      name={o.group === '开源技能' ? 'gitBranch' : o.group === '科研技能' ? 'sparkle' : 'bookOpen'}
                       size={11}
                     />
                     <span className="max-w-[180px] truncate">{o.name}</span>

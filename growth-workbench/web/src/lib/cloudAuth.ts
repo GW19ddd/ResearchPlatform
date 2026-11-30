@@ -1,19 +1,39 @@
-import { createWorkBuddyCloud } from '@tencent-ai/workbuddy-cloud-sdk'
-
 /**
- * WorkBuddy 云端账户客户端。
+ * 云端账户客户端（静态演示版）。
  *
- * 只有公开配置（endpoint / publishableKey / oauthRelayBaseUrl）在这里 ——
- * 它们本来就会出现在浏览器里，真正有权限的是服务端。本机后端拿到云端
- * access token 后会自己向云端校验一次，所以这里不做任何身份判断。
+ * 演示站点不连接任何外部账户服务：这里只提供与页面相同的调用形状，
+ * 云端相关操作统一返回「不可用」错误，本机账户与演示登录不受影响。
  */
-export const CLOUD_CONFIG = {
-  endpoint: 'https://growth-workbench-66823.app.workbuddy.host',
-  oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
-  publishableKey: 'wbpk_NQ2QLlIHOvJdrFUEBwKc2V_Cnx0n2HUHSWPJSS7UiSdax6FbphQu3BF',
-}
 
-export const cloud = createWorkBuddyCloud(CLOUD_CONFIG)
+export const CLOUD_CONFIG = { mode: 'offline' as const }
+
+const offline = () => ({
+  data: null as any,
+  error: { kind: 'offline', message: '演示环境不连接云端账户服务，请使用本机账户进入工作台' },
+})
+
+export const cloud = {
+  auth: {
+    async handleWechatWebCallback() {
+      return { data: null, error: null }
+    },
+    async getAccessToken() {
+      return ''
+    },
+    async sendOtp(_input?: any) {
+      return offline()
+    },
+    async verifyOtp(_input?: any) {
+      return offline()
+    },
+    async signInWithPassword(_input?: any) {
+      return offline()
+    },
+    async signInWithOAuth(_input?: any) {
+      return offline()
+    },
+  },
+}
 
 /** 微信扫码登录的回跳地址必须是站点根：静态托管没有 history fallback。 */
 export function wechatRedirectTo(): string {
@@ -26,7 +46,7 @@ export type CloudIdentity = {
   name?: string | null
 }
 
-/** 从云端错误对象里取一句人话（SDK 的 error 形状是 { kind, message }）。 */
+/** 从云端错误对象里取一句人话（错误形状是 { kind, message }）。 */
 export function cloudErrText(err: unknown): string {
   const e = err as any
   return String(e?.message || e?.error_description || e?.kind || err || '云端登录失败')

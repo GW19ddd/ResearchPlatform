@@ -82,7 +82,7 @@ export default function SkillPalette({
           {(
             [
               { v: 'all', l: '全部' },
-              { v: 'github', l: `GitHub ${ghInfo.count}` },
+              { v: 'github', l: `开源 ${ghInfo.count}` },
               { v: 'builtin', l: '内置' },
             ] as const
           ).map((t) => (
@@ -195,7 +195,7 @@ export default function SkillPalette({
         </p>
         <div className="mt-2">
           <div className="mb-1 flex items-center justify-between">
-            <span className="text-[11.5px] text-[color:var(--wb-muted)]">从 GitHub 装技能</span>
+            <span className="text-[11.5px] text-[color:var(--wb-muted)]">从开源仓库装技能</span>
           </div>
           {onOpenMarket && (
             <Btn
@@ -203,7 +203,7 @@ export default function SkillPalette({
               size="sm"
               className="w-full"
               onClick={onOpenMarket}
-              title="搜索 GitHub 上带 SKILL.md 的技能包，按目录稀疏下载（不整仓 clone）"
+              title="搜索带 SKILL.md 的开源技能包，按目录稀疏下载（不整仓 clone）"
             >
               <Icon name="grid" size={12} />
               打开技能市场
@@ -216,13 +216,13 @@ export default function SkillPalette({
             <Input
               value={cloneUrl}
               onChange={setCloneUrl}
-              placeholder="https://github.com/user/repo"
+              placeholder="https://git.example.org/user/repo"
               className="!min-w-0 !flex-1 !text-[11.5px]"
             />
             <Btn
               size="sm"
               disabled={cloning || !cloneUrl.trim()}
-              title="git clone 整个仓库到 skills/github"
+              title="git clone 整个仓库到 skills/market"
               onClick={async () => {
                 setCloning(true)
                 try {

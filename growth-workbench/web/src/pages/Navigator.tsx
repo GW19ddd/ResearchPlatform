@@ -44,7 +44,6 @@ const SITES: { group: string; note: string; sites: Site[] }[] = [
     group: '代码与数据',
     note: '复现实验、找数据集',
     sites: [
-      { name: 'GitHub', url: 'https://github.com', q: 'https://github.com/search?q={q}&type=repositories', icon: 'github.png' },
       { name: 'Papers With Code', url: 'https://paperswithcode.com', q: 'https://paperswithcode.com/search?q_meta=&q={q}', icon: 'papers-with-code.svg' },
       { name: 'Hugging Face', url: 'https://huggingface.co', q: 'https://huggingface.co/search/full-text?q={q}', icon: 'hugging-face.svg' },
       { name: 'Kaggle', url: 'https://www.kaggle.com', q: 'https://www.kaggle.com/search?q={q}', icon: 'kaggle.png' },
