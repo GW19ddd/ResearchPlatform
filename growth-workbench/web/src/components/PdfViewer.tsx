@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 import * as pdfjs from 'pdfjs-dist'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 // 用 ?url 把 worker 作为静态资源带出来（Vite 会自动打包并给出地址）
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+const workerUrl = '/assets/pdf.worker.min.mjs'
 import { Icon } from './Icon'
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
