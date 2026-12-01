@@ -50,6 +50,9 @@ Thumbs.db
 # ---------- Vite 临时配置（每次启动生成，不入库） ----------
 growth-workbench/web/vite.config.ts.timestamp-*.mjs
 
+# ---------- 头脑风暴 / 视觉原型临时产物 ----------
+.superpowers/
+
 # ---------- 环境 / 密钥 ----------
 .env
 .env.*

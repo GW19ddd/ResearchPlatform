@@ -23,9 +23,11 @@ import SkillPicker, { type SkillGroup, type SkillOption } from '../features/skil
 import { RESEARCH_SKILLS } from '../features/skills/presets'
 import { STUDIO_ROLES } from '../features/studio/roles'
 import TaskStrip from '../features/studio/TaskStrip'
+import { AgentModeSwitcher } from '../features/agent/AgentShell'
+import { AGENT_MODES, type AgentModeId } from '../features/agent/agentModes'
 import { toast } from '../components/toast'
 
-type Mode = 'chat' | 'research' | 'exp'
+type Mode = AgentModeId
 
 /** 调研模式的能力 chip：与 /research 的三个真实后端模式一一对应 */
 const RESEARCH_CHIPS = [
@@ -36,12 +38,6 @@ const RESEARCH_CHIPS = [
 
 /** 调研能力下拉第一项：不挂任何能力，走普通对话链路 */
 const CAP_AUTO = { icon: 'message', label: '自动', tag: null } as const
-
-const MODES: { value: Mode; icon: IconName; label: string; hint: string }[] = [
-  { value: 'chat', icon: 'message', label: '对话', hint: '问答、讨论、随便聊' },
-  { value: 'research', icon: 'search', label: '调研', hint: '深度检索 → 自动入库 → 带引用报告' },
-  { value: 'exp', icon: 'beaker', label: '实验', hint: '一句话建实验，进入 Agent 对话' },
-]
 
 function greet(): string {
   const h = new Date().getHours()
@@ -62,6 +58,7 @@ export default function Workbench() {
   const idem = useIdemKey()
 
   const [mode, setMode] = usePersist<Mode>('home.mode', 'chat')
+  const curMode = AGENT_MODES.find((m) => m.id === mode)!
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   // 调研模式挂的能力 chip（最多一个，同 /research 口径）；对话模式不挂
@@ -103,7 +100,7 @@ export default function Workbench() {
 
   // 实验列表：切到实验模式才拉（含「选已有实验」与防重名提示）
   useEffect(() => {
-    if (mode !== 'exp') return
+    if (mode !== 'experiment') return
     ;(async () => {
       try {
         const list = await get<any>('/experiments')
@@ -163,7 +160,14 @@ export default function Workbench() {
       JSON.stringify({ text, tag: mode === 'research' ? capTag : undefined, skills }),
     )
     localStorage.setItem('wb:rchat.sid', String(s.id))
-    nav('/research')
+    nav(mode === 'research' ? '/research?agent=research' : '/research?agent=chat')
+  }
+
+  /** 课题 / 论文 / 共识：保持原页面内容，先切换到对应智能体工作区；输入内容暂存给目标页读取。 */
+  const sendWorkspace = (text: string) => {
+    if (text) sessionStorage.setItem('wb:agent.launch', JSON.stringify({ mode, text }))
+    toast(`已切换到「${curMode.label}」，可在该工作区继续输入`, 'ok')
+    nav(curMode.to)
   }
 
   /** 实验：一句话建实验实体 → 选中 → 进 Agent 对话 */
@@ -193,8 +197,9 @@ export default function Workbench() {
     if (!text || busy) return
     setBusy(true)
     try {
-      if (mode === 'exp') await sendExperiment(text)
-      else await sendRchat(text)
+      if (mode === 'experiment') await sendExperiment(text)
+      else if (mode === 'chat' || mode === 'research') await sendRchat(text)
+      else sendWorkspace(text)
     } catch (e: any) {
       toast(e?.message || '启动失败，请重试', 'error')
       setBusy(false)
@@ -214,14 +219,7 @@ export default function Workbench() {
     nav('/experiments')
   }
 
-  const placeholder =
-    mode === 'chat'
-      ? '想聊什么？直接输入，回车开始对话'
-      : mode === 'research'
-        ? '研究问题或主题，回车开始调研'
-        : '要验证什么？一句话描述实验想法，回车创建实验'
-
-  const curMode = MODES.find((m) => m.value === mode)!
+  const placeholder = curMode.placeholder
 
   /** 底栏下拉 chip 的统一外观（对标桌面客户端输入框底部的浅色小胶囊） */
   const chipCls =
@@ -235,8 +233,12 @@ export default function Workbench() {
           {greet()}，{name || '研究者'}
         </h1>
         <p className="mt-2.5 text-center text-[12.5px] leading-relaxed text-[color:var(--wb-muted)]">
-          {curMode.hint} · 论文调研到实验执行，从这里一句话开始
+          {curMode.description} · 论文调研到实验执行，从这里一句话开始
         </p>
+
+        <div className="mt-5">
+          <AgentModeSwitcher activeId={mode} onSelect={setMode} />
+        </div>
 
         {/* 大输入框（模式/能力选择都在底栏工具条里） */}
         <div className="mt-6">
@@ -301,7 +303,7 @@ export default function Workbench() {
               className="block w-full resize-none bg-transparent px-4 pt-3.5 text-[13.5px] leading-relaxed text-[color:var(--wb-text)] outline-none placeholder:text-[color:var(--wb-muted)]"
             />
             <div className="flex items-center gap-1 px-2.5 pb-2.5 pt-1">
-              {mode !== 'exp' && (
+              {mode !== 'experiment' && (
                 <IconBtn
                   icon="plus"
                   size="md"
@@ -313,47 +315,6 @@ export default function Workbench() {
                   }}
                 />
               )}
-              {/* 模式下拉 chip（对话 / 调研 / 实验） */}
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setMenu(menu === 'mode' ? null : 'mode')}
-                  title={curMode.hint}
-                  className={chipCls}
-                >
-                  <Icon name={curMode.icon} size={13} className="text-[color:var(--wb-accent)]" />
-                  {curMode.label}
-                  <Icon name="chevronDown" size={12} className="opacity-50" />
-                </button>
-                {menu === 'mode' && (
-                  <>
-                    <div className="fixed inset-0 z-30" onClick={() => setMenu(null)} />
-                    <div className="absolute bottom-[calc(100%+8px)] left-0 z-40 w-60 rounded-[12px] border border-[color:var(--wb-border)] bg-[color:var(--wb-surface)] py-1 shadow-[var(--wb-shadow-md)]">
-                      {MODES.map((m) => (
-                        <button
-                          key={m.value}
-                          type="button"
-                          onClick={() => {
-                            setMode(m.value)
-                            setCapTag(null)
-                            setMenu(null)
-                          }}
-                          className="flex w-full items-start gap-2.5 px-3 py-2 text-left transition hover:bg-[color:var(--wb-bg-subtle)]"
-                        >
-                          <Icon name={m.icon} size={14} className="mt-0.5 shrink-0 text-[color:var(--wb-muted)]" />
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-[12.5px] font-medium text-[color:var(--wb-text)]">{m.label}</span>
-                            <span className="block text-[11px] leading-snug text-[color:var(--wb-muted)]">{m.hint}</span>
-                          </span>
-                          {mode === m.value && (
-                            <Icon name="check" size={13} className="mt-0.5 shrink-0 text-[color:var(--wb-accent)]" />
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
-              </div>
               {/* 能力下拉 chip（仅调研模式）：自动 / 深度检索 / 撰写报告 / 文献检索 */}
               {mode === 'research' && (
                 <div className="relative">
@@ -398,7 +359,7 @@ export default function Workbench() {
                 </div>
               )}
               <span className="pl-1.5 text-[11px] text-[color:var(--wb-muted)]">
-                {mode === 'exp' ? '回车 = 创建实验' : 'Enter 发送'}
+                {mode === 'experiment' ? '回车 = 创建实验' : 'Enter 发送'}
               </span>
               <span className="flex-1" />
               <button
@@ -506,7 +467,7 @@ export default function Workbench() {
             <div className="flex flex-col gap-1">
               {exps.length === 0 && (
                 <p className="px-0.5 text-[11.5px] leading-relaxed text-[color:var(--wb-muted)]">
-                  {mode === 'exp' ? '在上面输入一句话创建实验。' : '切到「实验」模式，一句话开一个新实验。'}
+                  {mode === 'experiment' ? '在上面输入一句话创建实验。' : '切到「实验」模式，一句话开一个新实验。'}
                 </p>
               )}
               {exps.slice(0, 6).map((e) => (

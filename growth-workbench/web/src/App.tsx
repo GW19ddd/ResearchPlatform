@@ -18,6 +18,7 @@ import Canvas from './pages/Canvas'
 import ResearchChat from './pages/ResearchChat'
 import Consensus from './pages/Consensus'
 import Workbench from './pages/Workbench'
+import AgentShell from './features/agent/AgentShell'
 import PaperStudio from './pages/PaperStudio'
 import FigureStudio from './pages/FigureStudio'
 import AnalysisStudio from './pages/AnalysisStudio'
@@ -47,11 +48,8 @@ import Pricing from './pages/Pricing'
  * （2026-11-12 已由 9 组收敛为 5 组，那份文档记录的是当时的方案）。
  */
 const WORKSPACES: { to: string; label: string; hint: string; icon: IconName }[] = [
+  { to: '/', label: 'AI 工作台', hint: '一个对话框切换通用对话、课题、调研、实验、论文等智能体', icon: 'home' },
   { to: '/canvas', label: '编排画布 Canvas', hint: '多步 AI 任务连成流水线', icon: 'layers' },
-  { to: '/', label: '工作台', hint: '对话 · 调研 · 实验 一站式启动', icon: 'home' },
-  { to: '/research', label: '对话 · 调研', hint: '研究对话：深度检索 → 入库 → 带引用报告', icon: 'message' },
-  { to: '/chat', label: '课题 Quest', hint: '契约 → 四阶段门禁 → 成文', icon: 'sparkle' },
-  { to: '/consensus', label: '共识 Consensus', hint: '接 consensus.app 做真实学术共识检索', icon: 'check' },
 ]
 
 type NavItem = { to: string; label: string; icon: IconName; badge?: boolean }
@@ -487,7 +485,7 @@ export default function App() {
   // 实验页与文献页同款满铺：Agent 实验三栏 / 结果与运行都要占满顶栏与状态栏之间的整个内容区，
   // 不能再被 max-w-[1240px] 居中限制出右侧与下方的灰底留白
   // 共识页同款满铺：共识表内部自滚动，被 max-w 居中会截断三列表格
-  const full = isWorkspace || path === '/landing' || path === '/paperfeed' || path === '/literature' || path === '/experiments' || path === '/consensus' || path.startsWith('/studio/') || path === '/tutorial/llmutg'
+  const full = isWorkspace || path === '/landing' || path === '/paperfeed' || path === '/literature' || path === '/experiments' || path === '/paper' || path === '/consensus' || path.startsWith('/studio/') || path === '/tutorial/llmutg'
   const isLanding = path === '/landing'
   const [navOpen, setNavOpen] = useState(false)
   const [collapsed, setCollapsed] = usePersist('app.navCollapsed', false)
@@ -641,12 +639,12 @@ export default function App() {
               <Route path="/today" element={<Dashboard />} />
               <Route path="/ideas" element={<Ideas />} />
             <Route path="/literature" element={<Literature />} />
-            <Route path="/research" element={<ResearchChat />} />
-            <Route path="/consensus" element={<Consensus />} />
+            <Route path="/research" element={<AgentShell><ResearchChat /></AgentShell>} />
+            <Route path="/consensus" element={<AgentShell><Consensus /></AgentShell>} />
             <Route path="/navigator" element={<Navigator />} />
             <Route path="/search" element={<Search />} />
-            <Route path="/experiments" element={<Experiments />} />
-            <Route path="/paper" element={<Paper />} />
+            <Route path="/experiments" element={<AgentShell><Experiments /></AgentShell>} />
+            <Route path="/paper" element={<AgentShell><Paper /></AgentShell>} />
               <Route path="/community" element={<Community />} />
               <Route path="/paperfeed" element={<PaperFeed />} />
               <Route path="/pricing" element={<Pricing />} />
@@ -657,7 +655,7 @@ export default function App() {
             <Route path="/points" element={<Points />} />
             {/* 课题 / 画布各自独立：不再经 Chat 的 tab 转发，URL 就是唯一真源 */}
             <Route path="/canvas" element={<Canvas />} />
-            <Route path="/chat" element={<Chat />} />
+            <Route path="/chat" element={<AgentShell><Chat /></AgentShell>} />
             <Route path="/settings" element={<Settings />} />
             {/* 案例教程：把静态教程页以 iframe 嵌入，作为工作台内功能 */}
             <Route path="/tutorial/llmutg" element={<TutorialFrame />} />

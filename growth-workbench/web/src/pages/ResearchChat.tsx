@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Btn, IconBtn, Modal, TextArea } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { ResizeHandle } from '../components/ResizeHandle'
@@ -82,6 +82,7 @@ type Pane =
 
 export default function ResearchChat() {
   const nav = useNavigate()
+  const location = useLocation()
   const [sessions, setSessions] = useState<SessionRow[]>([])
   const [sid, setSid] = usePersist<number | null>('rchat.sid', null)
   const [input, setInput] = usePersist('rchat.input', '')
@@ -215,6 +216,13 @@ export default function ResearchChat() {
       toast('打开会话失败，请重试', 'error')
     }
   }, [setSid])
+
+  // 统一智能体外壳通过 ?agent=research/chat 选择默认能力；launch 信封仍可在随后覆盖本轮 tag。
+  useEffect(() => {
+    const agent = new URLSearchParams(location.search).get('agent')
+    if (agent === 'research') setModeTag('深度检索')
+    else if (agent === 'chat') setModeTag(null)
+  }, [location.search])
 
   // 首次进入：有会话就开最近一个，没有就建一个；随后消费统一工作台的 launch 信封（启动直发）
   useEffect(() => {
