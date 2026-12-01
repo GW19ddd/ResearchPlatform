@@ -54,23 +54,16 @@ const WORKSPACES: { to: string; label: string; hint: string; icon: IconName }[] 
 
 type NavItem = { to: string; label: string; icon: IconName; badge?: boolean }
 
-/** 导航结构（2026-11-12 收紧为 5 分组 + 顶部工作台组 + 今日独立项）：
- *  - 顶部「工作台」组 5 项：编排画布（置顶）/ 工作台 / 对话·调研 / 课题 Quest / 共识——
- *    即「工作台·调研·课题·共识」合并进同一个小菜单，画布置顶；共识由独立项并入本组。
- *  - 页面内 tab 不再提升为侧栏项：文献的 关联图/对比矩阵/检索 回归页面内切换条，侧栏只留「文献库」；
- *  - 站点快搜从侧栏撤掉（顶栏已有同款入口）；单项孤组（速递/社区）并入相邻分组；
- *  - 低频的「工作室」降级到工具组，高频的文献/实验靠 badge 气泡保持在第一屏。
- *  - 直达项合计 20：工作台组 5 + 今日 1 + 研究 5 + 工具 4 + 节奏 3 + 更多 2。
- *  - 概览指标已并入「今日」（2026-11-12），/stats 重定向到 /today。 */
+/** 导航结构：AI 工作台负责对话 / 课题 / 调研 / 实验 / 论文 / 共识这些智能体工作流；
+ *  侧栏下方只保留不属于智能体模式的资源 / 工具 / 节奏 / 更多入口，避免与工作台内模式重复。
+ *  - 概览指标已并入「今日」，/stats 重定向到 /today。 */
 const NAV_GROUPS: { group: string; items: NavItem[] }[] = [
   {
-    group: '研究',
+    group: '研究资源',
     items: [
       { to: '/literature?tab=library', label: '文献库', icon: 'book', badge: true },
       { to: '/paperfeed', label: '论文速递', icon: 'inbox' },
       { to: '/ideas', label: '创新点', icon: 'sparkle' },
-      { to: '/experiments', label: '实验', icon: 'beaker', badge: true },
-      { to: '/paper', label: '论文', icon: 'file' },
     ],
   },
   {
