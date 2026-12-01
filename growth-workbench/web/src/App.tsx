@@ -625,13 +625,13 @@ export default function App() {
               {/* 主页 = 统一工作台启动面（对话 / 调研 / 实验 三胶囊 + 一句话输入框） */}
               <Route path="/" element={<Workbench />} />
               <Route path="/landing" element={<Landing />} />
-              <Route path="/studio/paper" element={<PaperStudio />} />
-              <Route path="/studio/figure" element={<FigureStudio />} />
-              <Route path="/studio/analysis" element={<AnalysisStudio />} />
+              <Route path="/studio/paper" element={<AgentShell><PaperStudio /></AgentShell>} />
+              <Route path="/studio/figure" element={<AgentShell><FigureStudio /></AgentShell>} />
+              <Route path="/studio/analysis" element={<AgentShell><AnalysisStudio /></AgentShell>} />
               <Route path="/studio/code" element={<CodeStudio />} />
               <Route path="/today" element={<Dashboard />} />
               <Route path="/ideas" element={<Ideas />} />
-            <Route path="/literature" element={<Literature />} />
+            <Route path="/literature" element={<AgentShell><Literature /></AgentShell>} />
             <Route path="/research" element={<AgentShell><ResearchChat /></AgentShell>} />
             <Route path="/consensus" element={<AgentShell><Consensus /></AgentShell>} />
             <Route path="/navigator" element={<Navigator />} />
@@ -647,7 +647,7 @@ export default function App() {
             <Route path="/advisor" element={<Advisor />} />
             <Route path="/points" element={<Points />} />
             {/* 课题 / 画布各自独立：不再经 Chat 的 tab 转发，URL 就是唯一真源 */}
-            <Route path="/canvas" element={<Canvas />} />
+            <Route path="/canvas" element={<AgentShell><Canvas /></AgentShell>} />
             <Route path="/chat" element={<AgentShell><Chat /></AgentShell>} />
             <Route path="/settings" element={<Settings />} />
             {/* 案例教程：把静态教程页以 iframe 嵌入，作为工作台内功能 */}

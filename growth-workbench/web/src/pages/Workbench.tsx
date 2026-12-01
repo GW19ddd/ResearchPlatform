@@ -21,7 +21,8 @@ import { displayNameOf, useAuth } from '../lib/auth'
 import { relTime } from '../lib/time'
 import SkillPicker, { type SkillGroup, type SkillOption } from '../features/skills/SkillPicker'
 import { RESEARCH_SKILLS } from '../features/skills/presets'
-import { STUDIO_ROLES } from '../features/studio/roles'
+import { STUDIO_ROLES, type StudioRole } from '../features/studio/roles'
+import { CAPABILITY_STORAGE_KEY } from '../features/agent/AgentCapabilityChrome'
 import TaskStrip from '../features/studio/TaskStrip'
 import { AgentModeSwitcher } from '../features/agent/AgentShell'
 import { AGENT_MODES, type AgentModeId } from '../features/agent/agentModes'
@@ -208,6 +209,16 @@ export default function Workbench() {
     // 成功即走，不复位 busy（组件随路由卸载）
   }
 
+  /** 能力入口：不跳成孤立旧页面，而是把对应能力作为子智能体工作区内嵌进统一工作台。 */
+  const openCapability = (role: StudioRole) => {
+    sessionStorage.setItem(CAPABILITY_STORAGE_KEY, role.key)
+    if (role.modeId !== 'workbench') setMode(role.modeId)
+    const [path, query = ''] = role.to.split('?')
+    const params = new URLSearchParams(query)
+    params.set('cap', role.key)
+    nav(`${path}?${params.toString()}`)
+  }
+
   const openSession = (s: SessionRow) => {
     localStorage.setItem('wb:rchat.sid', String(s.id))
     nav('/research')
@@ -380,34 +391,37 @@ export default function Workbench() {
           </div>
         </div>
 
-        {/* 角色带：8 个能力入口。不是 8 个自治 agent，只把「想做什么」映射到已有模块 */}
+        {/* 能力入口：8 个子智能体工作区。点击后进入统一工作台外壳，并携带当前能力上下文。 */}
         <div className="mt-8">
           <div className="mb-2 flex items-center justify-between px-0.5">
             <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[color:var(--wb-muted)]">
-              能力入口
+              子智能体工作区
             </span>
-            <span className="text-[10.5px] text-[color:var(--wb-muted)]">按你要做的事选一个</span>
+            <span className="text-[10.5px] text-[color:var(--wb-muted)]">选一个能力，在同一个工作台里继续</span>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {STUDIO_ROLES.map((r) => (
               <button
                 key={r.key}
                 type="button"
-                onClick={() => nav(r.to)}
-                title={r.hint}
-                className="group flex items-start gap-2.5 rounded-[11px] border border-[color:var(--wb-border)] bg-[color:var(--wb-surface)] px-3 py-2.5 text-left transition hover:border-[color:var(--wb-border-strong)] hover:bg-[color:var(--wb-surface-alt)]"
+                onClick={() => openCapability(r)}
+                title={r.goal}
+                className="group relative flex items-start gap-2.5 overflow-hidden rounded-[13px] border border-[color:var(--wb-border)] bg-[color:var(--wb-surface)] px-3 py-2.5 text-left shadow-[var(--wb-shadow-xs)] transition hover:-translate-y-0.5 hover:border-[color:var(--wb-accent)] hover:bg-[color:var(--wb-surface-alt)] hover:shadow-[var(--wb-shadow-md)]"
               >
-                <Icon
-                  name={r.icon}
-                  size={15}
-                  className="mt-0.5 shrink-0 text-[color:var(--wb-muted)] transition group-hover:text-[color:var(--wb-accent)]"
-                />
+                <div className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--wb-accent),transparent)] opacity-0 transition group-hover:opacity-70" />
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] border border-[color:var(--wb-border)] bg-[color:var(--wb-bg)] text-[color:var(--wb-muted)] transition group-hover:border-[color:var(--wb-accent)] group-hover:bg-[color:var(--wb-accent-soft)] group-hover:text-[color:var(--wb-accent)]">
+                  <Icon name={r.icon} size={14} />
+                </div>
                 <span className="min-w-0">
-                  <span className="block truncate text-[12.5px] font-medium text-[color:var(--wb-text)]">
+                  <span className="flex items-center gap-1 text-[12.5px] font-medium text-[color:var(--wb-text)]">
                     {r.label}
+                    <Icon name="arrowRight" size={11} className="text-[color:var(--wb-muted)] transition group-hover:text-[color:var(--wb-accent)]" />
                   </span>
                   <span className="mt-0.5 block truncate text-[10.5px] leading-snug text-[color:var(--wb-muted)]">
                     {r.hint}
+                  </span>
+                  <span className="mt-1 block truncate text-[10px] text-[color:var(--wb-text-soft)]/80">
+                    产出：{r.deliverable}
                   </span>
                 </span>
               </button>

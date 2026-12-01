@@ -1,4 +1,5 @@
 import type { IconName } from '../../components/Icon'
+import { agentModeIdForCapability } from '../studio/roles'
 
 /**
  * 统一 AI 智能体工作台的模式配置。
@@ -92,6 +93,11 @@ export function isAgentRoute(pathname: string): boolean {
 }
 
 export function agentModeFromLocation(pathname: string, search = ''): AgentMode | undefined {
+  const cap = new URLSearchParams(search).get('cap')
+  const capMode = agentModeIdForCapability(cap)
+  if (capMode && capMode !== 'workbench') {
+    return AGENT_MODES.find((m) => m.id === capMode)
+  }
   if (!isAgentRoute(pathname)) return undefined
   const agent = new URLSearchParams(search).get('agent')
   const exact = AGENT_MODES.find((m) => m.pathname === pathname && (m.agentQuery ?? null) === agent)

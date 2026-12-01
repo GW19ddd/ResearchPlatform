@@ -217,10 +217,12 @@ export default function ResearchChat() {
     }
   }, [setSid])
 
-  // 统一智能体外壳通过 ?agent=research/chat 选择默认能力；launch 信封仍可在随后覆盖本轮 tag。
+  // 统一智能体外壳通过 ?agent=research/chat 或 ?cap=deep 选择默认能力；launch 信封仍可在随后覆盖本轮 tag。
   useEffect(() => {
-    const agent = new URLSearchParams(location.search).get('agent')
-    if (agent === 'research') setModeTag('深度检索')
+    const params = new URLSearchParams(location.search)
+    const agent = params.get('agent')
+    const cap = params.get('cap')
+    if (cap === 'deep' || agent === 'research') setModeTag('深度检索')
     else if (agent === 'chat') setModeTag(null)
   }, [location.search])
 

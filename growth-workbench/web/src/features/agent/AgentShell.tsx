@@ -2,6 +2,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Icon } from '../../components/Icon'
 import { AGENT_MODES, agentModeFromLocation, type AgentModeId } from './agentModes'
+import AgentCapabilityChrome from './AgentCapabilityChrome'
 
 /**
  * 统一智能体外套：给现有课题 / 调研 / 实验 / 论文 / 共识页面加同一层顶部模式条。
@@ -9,10 +10,11 @@ import { AGENT_MODES, agentModeFromLocation, type AgentModeId } from './agentMod
  */
 export default function AgentShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="wb-agent-shell flex h-full min-h-0 flex-col">
       <AgentModeBar />
+      <AgentCapabilityChrome />
       <AgentLaunchBanner />
-      <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
+      <div className="wb-agent-embedded min-h-0 flex-1 overflow-hidden">{children}</div>
     </div>
   )
 }
