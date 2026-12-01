@@ -514,7 +514,8 @@ export default function Ideas() {
         desc="捕获 → 质疑 → 选定：想法先过三关，再进实验"
       />
 
-      {/* 文献 → 痛点 → 创新点：非卡片形式，扁平铺满整个右侧，行间紧凑 */}
+      {/* 文献 → 痛点 → 创新点：没有待转化痛点时整块不渲染，避免大块空白 */}
+      {(pps.length > 0 || ppsErr) && (
       <section>
         <div className="flex items-center justify-between gap-3 border-b border-[color:var(--wb-border)] pb-1.5">
           <div className="text-[13px] font-semibold text-[color:var(--wb-text)]">
@@ -561,6 +562,7 @@ export default function Ideas() {
           </div>
         )}
       </section>
+      )}
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card title="捕获新想法" className="md:col-span-1">
