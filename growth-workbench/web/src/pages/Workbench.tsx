@@ -21,10 +21,11 @@ import { displayNameOf, useAuth } from '../lib/auth'
 import { relTime } from '../lib/time'
 import SkillPicker, { type SkillGroup, type SkillOption } from '../features/skills/SkillPicker'
 import { RESEARCH_SKILLS } from '../features/skills/presets'
-import { STUDIO_ROLES, type StudioRole } from '../features/studio/roles'
-import { CAPABILITY_STORAGE_KEY } from '../features/agent/AgentCapabilityChrome'
+import { STUDIO_ROLES } from '../features/studio/roles'
 import TaskStrip from '../features/studio/TaskStrip'
 import { AgentModeSwitcher } from '../features/agent/AgentShell'
+import AgentSubAgentBar, { withCap } from '../features/agent/AgentSubAgentBar'
+import { agentTheme } from '../features/agent/agentThemes'
 import { AGENT_MODES, type AgentModeId } from '../features/agent/agentModes'
 import { toast } from '../components/toast'
 
@@ -60,6 +61,10 @@ export default function Workbench() {
 
   const [mode, setMode] = usePersist<Mode>('home.mode', 'chat')
   const curMode = AGENT_MODES.find((m) => m.id === mode)!
+  // 选中的子智能体：只切换上下文与背景，不跳页；发送时才进入对应工作区
+  const [capability, setCapability] = useState<string | null>(null)
+  const curRole = capability ? STUDIO_ROLES.find((r) => r.key === capability) ?? null : null
+  const theme = agentTheme(mode, capability)
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   // 调研模式挂的能力 chip（最多一个，同 /research 口径）；对话模式不挂
@@ -161,14 +166,14 @@ export default function Workbench() {
       JSON.stringify({ text, tag: mode === 'research' ? capTag : undefined, skills }),
     )
     localStorage.setItem('wb:rchat.sid', String(s.id))
-    nav(mode === 'research' ? '/research?agent=research' : '/research?agent=chat')
+    nav(withCap(mode === 'research' ? '/research?agent=research' : '/research?agent=chat', capability))
   }
 
   /** 课题 / 论文 / 共识：保持原页面内容，先切换到对应智能体工作区；输入内容暂存给目标页读取。 */
   const sendWorkspace = (text: string) => {
     if (text) sessionStorage.setItem('wb:agent.launch', JSON.stringify({ mode, text }))
     toast(`已切换到「${curMode.label}」，可在该工作区继续输入`, 'ok')
-    nav(curMode.to)
+    nav(withCap(curMode.to, capability))
   }
 
   /** 实验：一句话建实验实体 → 选中 → 进 Agent 对话 */
@@ -178,7 +183,7 @@ export default function Workbench() {
       toast(`已有同名实验「${dup.name}」，正在打开`, 'ok')
       localStorage.setItem('wb:exp.sel', String(dup.id))
       localStorage.setItem('wb:exp.tab', JSON.stringify('agent'))
-      nav('/experiments')
+      nav(withCap('/experiments', capability))
       return
     }
     const r = await post(
@@ -209,14 +214,11 @@ export default function Workbench() {
     // 成功即走，不复位 busy（组件随路由卸载）
   }
 
-  /** 能力入口：不跳成孤立旧页面，而是把对应能力作为子智能体工作区内嵌进统一工作台。 */
-  const openCapability = (role: StudioRole) => {
-    sessionStorage.setItem(CAPABILITY_STORAGE_KEY, role.key)
-    if (role.modeId !== 'workbench') setMode(role.modeId)
-    const [path, query = ''] = role.to.split('?')
-    const params = new URLSearchParams(query)
-    params.set('cap', role.key)
-    nav(`${path}?${params.toString()}`)
+  /** 选中子智能体：只切上下文与背景，不跳页；发送时才进入对应工作区。 */
+  const selectCapability = (key: string) => {
+    setCapability(key)
+    const role = STUDIO_ROLES.find((r) => r.key === key)
+    if (role && role.modeId !== 'workbench') setMode(role.modeId)
   }
 
   const openSession = (s: SessionRow) => {
@@ -230,25 +232,60 @@ export default function Workbench() {
     nav('/experiments')
   }
 
-  const placeholder = curMode.placeholder
+  const placeholder = curRole ? curRole.suggestions[0] : curMode.placeholder
 
   /** 底栏下拉 chip 的统一外观（对标桌面客户端输入框底部的浅色小胶囊） */
   const chipCls =
     'flex items-center gap-1.5 rounded-full border border-[color:var(--wb-border)] px-2.5 py-1.5 text-[12px] text-[color:var(--wb-text-soft)] transition hover:bg-[color:var(--wb-bg-subtle)] hover:text-[color:var(--wb-text)]'
 
   return (
-    <div className="h-full overflow-y-auto">
+    <div
+      className="h-full overflow-y-auto transition-[background] duration-500"
+      style={{ backgroundImage: theme.background }}
+    >
       <div className="mx-auto flex w-full max-w-[760px] flex-col px-6 pb-10 pt-[9vh]">
-        {/* 问候 + 模式胶囊 */}
-        <h1 className="text-center text-[30px] font-semibold leading-[1.2] tracking-[-0.03em] text-[color:var(--wb-text)]">
-          {greet()}，{name || '研究者'}
-        </h1>
-        <p className="mt-2.5 text-center text-[12.5px] leading-relaxed text-[color:var(--wb-muted)]">
-          {curMode.description} · 论文调研到实验执行，从这里一句话开始
-        </p>
+        {curRole ? (
+          <>
+            <div className="mx-auto mb-2 inline-flex items-center gap-1.5 rounded-full border border-[color:var(--wb-accent)] bg-[color:var(--wb-accent-soft)] px-2.5 py-1 text-[10.5px] font-medium text-[color:var(--wb-accent)]">
+              <Icon name={curRole.icon} size={11} />
+              子智能体 · {curRole.label}
+            </div>
+            <h1 className="text-center text-[30px] font-semibold leading-[1.2] tracking-[-0.03em] text-[color:var(--wb-text)]">
+              {curRole.label}
+            </h1>
+            <p className="mt-2.5 text-center text-[12.5px] leading-relaxed text-[color:var(--wb-muted)]">
+              {curRole.goal} · 目标产出：{curRole.deliverable}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+              {curRole.steps.map((s, i) => (
+                <span key={s} className="inline-flex items-center gap-1.5 text-[10.5px] text-[color:var(--wb-text-soft)]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[color:var(--wb-border)] bg-[color:var(--wb-surface)]/70 px-2 py-0.5">
+                    <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[color:var(--wb-accent-soft)] text-[9px] font-semibold text-[color:var(--wb-accent)]">
+                      {i + 1}
+                    </span>
+                    {s}
+                  </span>
+                  {i < curRole.steps.length - 1 && <Icon name="chevronRight" size={11} className="text-[color:var(--wb-muted)]" />}
+                </span>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            {/* 问候 + 模式胶囊 */}
+            <h1 className="text-center text-[30px] font-semibold leading-[1.2] tracking-[-0.03em] text-[color:var(--wb-text)]">
+              {greet()}，{name || '研究者'}
+            </h1>
+            <p className="mt-2.5 text-center text-[12.5px] leading-relaxed text-[color:var(--wb-muted)]">
+              {curMode.description} · 论文调研到实验执行，从这里一句话开始
+            </p>
+          </>
+        )}
 
-        <div className="mt-5">
-          <AgentModeSwitcher activeId={mode} onSelect={setMode} />
+        {/* 顶部选择区：主模式 + 全部子智能体并列，选中只切背景不跳页 */}
+        <div className="mt-5 flex flex-col items-center gap-3">
+          <AgentModeSwitcher activeId={mode} onSelect={(m) => { setMode(m); setCapability(null) }} />
+          <AgentSubAgentBar activeKey={capability} onSelect={selectCapability} />
         </div>
 
         {/* 大输入框（模式/能力选择都在底栏工具条里） */}
@@ -391,43 +428,6 @@ export default function Workbench() {
           </div>
         </div>
 
-        {/* 能力入口：8 个子智能体工作区。点击后进入统一工作台外壳，并携带当前能力上下文。 */}
-        <div className="mt-8">
-          <div className="mb-2 flex items-center justify-between px-0.5">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[color:var(--wb-muted)]">
-              子智能体工作区
-            </span>
-            <span className="text-[10.5px] text-[color:var(--wb-muted)]">选一个能力，在同一个工作台里继续</span>
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {STUDIO_ROLES.map((r) => (
-              <button
-                key={r.key}
-                type="button"
-                onClick={() => openCapability(r)}
-                title={r.goal}
-                className="group relative flex items-start gap-2.5 overflow-hidden rounded-[13px] border border-[color:var(--wb-border)] bg-[color:var(--wb-surface)] px-3 py-2.5 text-left shadow-[var(--wb-shadow-xs)] transition hover:-translate-y-0.5 hover:border-[color:var(--wb-accent)] hover:bg-[color:var(--wb-surface-alt)] hover:shadow-[var(--wb-shadow-md)]"
-              >
-                <div className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--wb-accent),transparent)] opacity-0 transition group-hover:opacity-70" />
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] border border-[color:var(--wb-border)] bg-[color:var(--wb-bg)] text-[color:var(--wb-muted)] transition group-hover:border-[color:var(--wb-accent)] group-hover:bg-[color:var(--wb-accent-soft)] group-hover:text-[color:var(--wb-accent)]">
-                  <Icon name={r.icon} size={14} />
-                </div>
-                <span className="min-w-0">
-                  <span className="flex items-center gap-1 text-[12.5px] font-medium text-[color:var(--wb-text)]">
-                    {r.label}
-                    <Icon name="arrowRight" size={11} className="text-[color:var(--wb-muted)] transition group-hover:text-[color:var(--wb-accent)]" />
-                  </span>
-                  <span className="mt-0.5 block truncate text-[10.5px] leading-snug text-[color:var(--wb-muted)]">
-                    {r.hint}
-                  </span>
-                  <span className="mt-1 block truncate text-[10px] text-[color:var(--wb-text-soft)]/80">
-                    产出：{r.deliverable}
-                  </span>
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
 
         {/* 继续入口：最近对话 + 最近实验 */}
         <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">

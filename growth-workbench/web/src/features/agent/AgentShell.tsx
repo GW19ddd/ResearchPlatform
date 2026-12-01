@@ -1,17 +1,35 @@
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Icon } from '../../components/Icon'
 import { AGENT_MODES, agentModeFromLocation, type AgentModeId } from './agentModes'
-import AgentCapabilityChrome from './AgentCapabilityChrome'
+import AgentCapabilityChrome, { readCapabilityKey } from './AgentCapabilityChrome'
+import AgentSubAgentBar, { withCap } from './AgentSubAgentBar'
+import { agentTheme } from './agentThemes'
+import { STUDIO_ROLES } from '../studio/roles'
 
 /**
- * 统一智能体外套：给现有课题 / 调研 / 实验 / 论文 / 共识页面加同一层顶部模式条。
+ * 统一智能体外套：顶部固定列出「主模式 + 全部子智能体」，选中子智能体只切背景与上下文，
  * 页面主体原样渲染，不删减任何原有内容。
  */
 export default function AgentShell({ children }: { children: ReactNode }) {
+  const { pathname, search } = useLocation()
+  const nav = useNavigate()
+  const active = agentModeFromLocation(pathname, search)
+  const capKey = readCapabilityKey(search)
+  const theme = agentTheme(active?.id ?? 'chat', capKey)
+  const goCapability = (key: string) => {
+    const role = STUDIO_ROLES.find((r) => r.key === key)
+    if (role) nav(withCap(role.to, key))
+  }
   return (
-    <div className="wb-agent-shell flex h-full min-h-0 flex-col">
+    <div
+      className="wb-agent-shell flex h-full min-h-0 flex-col transition-[background] duration-500"
+      style={{ backgroundImage: theme.background }}
+    >
       <AgentModeBar />
+      <div className="shrink-0 border-b border-[color:var(--wb-border)] bg-[color:var(--wb-surface)]/70 px-3 py-1.5 backdrop-blur">
+        <AgentSubAgentBar activeKey={capKey} onSelect={goCapability} />
+      </div>
       <AgentCapabilityChrome />
       <AgentLaunchBanner />
       <div className="wb-agent-embedded min-h-0 flex-1 overflow-hidden">{children}</div>
